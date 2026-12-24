@@ -277,6 +277,92 @@ defmodule AshMoneyTest do
     assert {:ok, :USD} = eval(expr, record: %ExampleResource{amount: Money.new(0, :USD)})
   end
 
+  describe "in-memory Money arithmetic expressions" do
+    test "operator_overloads/0 includes binary Money subtraction" do
+      assert AshMoney.Types.Money.operator_overloads()[:-] == %{
+               [AshMoney.Types.Money] => AshMoney.Types.Money,
+               [AshMoney.Types.Money, AshMoney.Types.Money] => AshMoney.Types.Money
+             }
+    end
+
+    test "adds two Money values with the same currency" do
+      ten = Money.new(:USD, 10)
+      four = Money.new(:USD, 4)
+
+      assert {:ok, result} = eval(expr(^ten + ^four))
+      assert Money.equal?(result, Money.new(:USD, 14))
+    end
+
+    test "subtracts two Money values with the same currency" do
+      ten = Money.new(:USD, 10)
+      four = Money.new(:USD, 4)
+
+      assert {:ok, result} = eval(expr(^ten - ^four))
+      assert Money.equal?(result, Money.new(:USD, 6))
+    end
+
+    test "subtraction can produce a negative amount" do
+      four = Money.new(:USD, 4)
+      ten = Money.new(:USD, 10)
+
+      assert {:ok, result} = eval(expr(^four - ^ten))
+      assert Money.equal?(result, Money.new(:USD, -6))
+    end
+
+    test "unary minus negates a Money value" do
+      ten = Money.new(:USD, 10)
+
+      assert {:ok, result} = eval(expr(-(^ten)))
+      assert Money.equal?(result, Money.new(:USD, -10))
+    end
+
+    test "subtracting Money values with mismatched currencies evaluates to nil" do
+      usd = Money.new(:USD, 10)
+      eur = Money.new(:EUR, 4)
+
+      assert {:ok, nil} = eval(expr(^usd - ^eur))
+
+      assert :unknown =
+               AshMoney.Types.Money.evaluate_operator(%Ash.Query.Operator.Basic.Minus{
+                 left: usd,
+                 right: eur
+               })
+    end
+
+    test "subtracting with nil evaluates to nil" do
+      ten = Money.new(:USD, 10)
+      four = Money.new(:USD, 4)
+
+      assert {:ok, nil} = eval(expr(^ten - nil))
+      assert {:ok, nil} = eval(expr(nil - ^four))
+    end
+
+    test "evaluate_operator/1 subtracts matching currencies and returns :unknown for nil operands" do
+      ten = Money.new(:USD, 10)
+      four = Money.new(:USD, 4)
+
+      assert {:known, result} =
+               AshMoney.Types.Money.evaluate_operator(%Ash.Query.Operator.Basic.Minus{
+                 left: ten,
+                 right: four
+               })
+
+      assert Money.equal?(result, Money.new(:USD, 6))
+
+      assert :unknown =
+               AshMoney.Types.Money.evaluate_operator(%Ash.Query.Operator.Basic.Minus{
+                 left: ten,
+                 right: nil
+               })
+
+      assert :unknown =
+               AshMoney.Types.Money.evaluate_operator(%Ash.Query.Operator.Basic.Minus{
+                 left: nil,
+                 right: four
+               })
+    end
+  end
+
   describe "generator/1" do
     test "generates valid Money structs" do
       check all(
