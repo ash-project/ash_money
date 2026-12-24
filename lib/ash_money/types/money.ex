@@ -155,7 +155,8 @@ defmodule AshMoney.Types.Money do
         [__MODULE__, __MODULE__] => __MODULE__
       },
       :- => %{
-        [__MODULE__] => __MODULE__
+        [__MODULE__] => __MODULE__,
+        [__MODULE__, __MODULE__] => __MODULE__
       },
       :* => %{
         [__MODULE__, :decimal] => __MODULE__,

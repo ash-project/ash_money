@@ -56,7 +56,7 @@ Currency mismatches raise errors. All arithmetic requires matching currencies.
 With `AshMoney.AshPostgresExtension` installed, money operations push down to SQL. Access composite fields in expressions via:
 
 ```elixir
-filter expr(balance[:currency_code] == "USD")
+filter expr(balance[:currency] == "USD")
 ```
 
 Aggregates work naturally:
