@@ -11,7 +11,6 @@ if Code.ensure_loaded?(Igniter) do
     This is called automatically by `mix igniter.install ash_money` if `AshPostgres` is installed at the time.
     This task is useful if you install `ash_postgres` *after* installing `ash_money`.
     """
-    require Igniter.Code.Common
     use Igniter.Mix.Task
 
     @impl Igniter.Mix.Task

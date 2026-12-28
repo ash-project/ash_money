@@ -284,13 +284,7 @@ defmodule AshMoney.Types.Money do
         right: right
       })
       when is_integer(right) do
-    case Money.mult(left, right) do
-      {:ok, value} ->
-        {:known, value}
-
-      _ ->
-        :unknown
-    end
+    {:known, Money.mult!(left, right)}
   end
 
   def evaluate_operator(%Ash.Query.Operator.Basic.Times{
@@ -298,39 +292,21 @@ defmodule AshMoney.Types.Money do
         right: %Money{} = right
       })
       when is_integer(left) do
-    case Money.mult(right, left) do
-      {:ok, value} ->
-        {:known, value}
-
-      _ ->
-        :unknown
-    end
+    {:known, Money.mult!(right, left)}
   end
 
   def evaluate_operator(%Ash.Query.Operator.Basic.Times{
         left: %Money{} = left,
         right: %Decimal{} = right
       }) do
-    case Money.mult(left, right) do
-      {:ok, value} ->
-        {:known, value}
-
-      _ ->
-        :unknown
-    end
+    {:known, Money.mult!(left, right)}
   end
 
   def evaluate_operator(%Ash.Query.Operator.Basic.Times{
         left: %Decimal{} = left,
         right: %Money{} = right
       }) do
-    case Money.mult(right, left) do
-      {:ok, value} ->
-        {:known, value}
-
-      _ ->
-        :unknown
-    end
+    {:known, Money.mult!(right, left)}
   end
 
   def evaluate_operator(_other) do
@@ -363,10 +339,8 @@ defmodule AshMoney.Types.Money do
 
   @impl Ash.Type
   def cast_atomic(%Money{} = value, constraints) do
-    case cast_input(value, constraints) do
-      {:ok, value} -> {:atomic, value}
-      {:error, other} -> {:error, other}
-    end
+    {:ok, casted} = cast_input(value, constraints)
+    {:atomic, casted}
   end
 
   def cast_atomic(expr, _constraints) do
