@@ -339,8 +339,8 @@ defmodule AshMoney.Types.Money do
 
   @impl Ash.Type
   def cast_atomic(%Money{} = value, constraints) do
-    {:ok, casted} = cast_input(value, constraints)
-    {:atomic, casted}
+    {:ok, casted_value} = cast_input(value, constraints)
+    {:atomic, casted_value}
   end
 
   def cast_atomic(expr, _constraints) do
